@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fillcheck: what your Solana swaps really cost</title>
+  <meta name="description" content="Paste a Solana wallet. Fillcheck compares every swap with CoinGecko's price the minute before it and adds up what slippage, routes and app fees cost you.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">FILLCHECK</div>
+    <h1>What did your swaps really cost?</h1>
+    <p class="lede">Paste a Solana wallet. Fillcheck compares every swap with CoinGecko's market price the minute before it, and adds up what slippage, routes and app fees took.</p>
+    <form id="form">
+      <input id="wallet" placeholder="Solana wallet address" autocomplete="off" spellcheck="false" required>
+      <select id="days" aria-label="Period">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+      <button type="submit">Check swaps</button>
+      <button type="button" id="connect" class="ghost">Use my wallet</button>
+    </form>
+    <p class="hint">Read-only. Fillcheck never asks you to sign anything; it reads public transactions.</p>
+  </header>
+
+  <main>
+    <section id="status" hidden>
+      <div class="bar"><div id="progress"></div></div>
+      <p id="statusText"></p>
+    </section>
+
+    <section id="report" hidden>
+      <div class="headline">
+        <div class="big" id="costBig"></div>
+        <p id="costLine"></p>
+        <p class="sub" id="feeLine"></p>
+      </div>
+
+      <div class="cards" id="cards"></div>
+
+      <h2>By router</h2>
+      <p class="sub">The app or aggregator you swapped through. Cost is weighted by the size of each swap.</p>
+      <table id="routes"></table>
+
+      <h2>By pair</h2>
+      <table id="tokens"></table>
+
+      <h2>Every swap</h2>
+      <p class="sub">Tap a swap to see the CoinGecko candle it was measured against.</p>
+      <div id="swaps"></div>
+
+      <p class="share"><a id="shareLink" href="#">Link to this report</a></p>
+    </section>
+
+    <section class="method">
+      <h2>How it's measured</h2>
+      <ol>
+        <li><b>Your swaps.</b> Fillcheck reads the wallet's transactions and works out each swap from the wallet's own balance changes: the token that went out, the token that came in. That works for every router and DEX. The network fee and Jito tips are taken out and shown on their own. Rent for opening a token account is not a cost: you get it back when the account closes.</li>
+        <li><b>The market price.</b> For each pair, Fillcheck uses the deepest pool that trades exactly those two tokens (CoinGecko's pool list, at least $5K of liquidity; SOL, USDC and USDT pairs use fixed Orca pools). It takes the closing price of the last minute before your swap, if it is no more than 3 minutes old from CoinGecko's minute candles. The minute of the swap itself is skipped, because it already contains your trade.</li>
+        <li><b>The cost.</b> What you gave, valued at that price, minus what you got. It's measured in the pool's own terms (SOL per token, USDC per token), so no dollar conversion adds error. Dollars use SOL's hourly price from CoinGecko and $1 for USDC and USDT.</li>
+        <li><b>The verdict.</b> A swap is <span class="chip worse">worse</span> or <span class="chip better">better</span> than the market when the gap is over 0.1% and bigger than how far the price moved in the minute before; <span class="chip noisy">noisy</span> when the market moved more than the gap; <span class="chip fair">fair</span> within 0.1%. Swaps under $1, pairs with no deep pool and fills more than 50% off the market (not a plain swap) are listed but left out of totals.</li>
+      </ol>
+      <p class="sub">The cost includes everything between the market price and your fill: price impact, slippage, pool fees, router and app fees. It doesn't include the network fee and Jito tips, which are counted separately.</p>
+      <p class="sub"><b>App fees paid on the side.</b> Some wallet apps, trading bots and launchpads take their fee as a separate payment in the same transaction. When the wallet pays the route and, alongside it, smaller amounts of the same token (each under 5% of the main payment) to other accounts, Fillcheck lists those as app fees, with the accounts they went to. Fees taken out of what you receive never reach your wallet, so they stay inside the price cost.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data from CoinGecko</a>
+    <span>Transactions via Helius</span>
+    <a href="https://github.com/pswapnajit/fillcheck" target="_blank" rel="noopener">Source on GitHub</a>
+  </footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
