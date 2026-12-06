@@ -17,14 +17,14 @@ Wallets and aggregators show you a quote before a swap. Nobody shows you, afterw
 2. **The market price.** For each pair, the deepest pool on CoinGecko that trades exactly those two tokens, with at least $5K of liquidity. SOL, USDC and USDT pairs use fixed Orca pools, because CoinGecko's "top pools" for SOL include spoofed pools with fake reserves. The price is the close of the last minute candle **before** the swap's minute (the swap's own minute already contains the trade), and no more than 3 minutes old.
 3. **The cost.** What you gave, valued at that price, minus what you got. It's measured in the pool's own terms (USDC per ZEC, SOL per BONK) with `currency=token` candles, so no dollar conversion adds error. Dollars come last: SOL's hourly USD price from CoinGecko, $1 for USDC and USDT.
 4. **The verdict.** `worse` or `better` when the gap is over 0.1% *and* bigger than the high–low range of the candle it was measured against; `noisy` when the market moved more than the gap; `fair` within 0.1%. Swaps under $1, pairs with no deep pool, stale prices and fills more than 50% off the market are listed with the reason, and left out of totals.
-5. **App fees paid on the side.** When the wallet pays the route and, in the same transaction, smaller amounts of the same token (each under 5% of the main payment) to other accounts, those are listed as app fees with the accounts they went to. Fees taken out of what you receive never reach the wallet, so they stay inside the price cost.
+5. **App fees paid on the side.** When the wallet pays the route and, in the same transaction, smaller amounts of the same token to other accounts, those are listed as app fees with the accounts they went to. A route split across pools pays several accounts too, so a fee must be under 2.5% of the main payment and go to an account that sends nothing back in the transaction (a pool always does). Fees taken out of what you receive never reach the wallet, so they stay inside the price cost.
 
 Every swap in the report opens to show its evidence: the CoinGecko pool (linked to GeckoTerminal), the candle time and close, what you should have received at that price, what you did receive, the noise, any app fee and the transaction on Solscan.
 
 ### Checked against real data
 
 - On 30 real swaps across Jupiter, Titan, OKX, DFlow, Raydium, Pump.fun and PumpSwap, the balance-change parser matched Helius's own decoded swap event on 28 without using it; the two misses were cent-sized, and in one of them Helius was wrong.
-- The app-fee rule was checked on wallets that pay them: an OKX wallet app's 0.05%, a Jupiter referral's 0.1%, a trading bot's 0.55% and 0.81%, and Pump.fun's 0.65–2.5%.
+- The app-fee rule was checked on wallets that pay them: an OKX wallet app's 0.05%, a Jupiter referral's 0.1%, a trading bot's 0.55% and 0.81%, and Pump.fun trades at 0.65–2.8%. An early version counted the second leg of a split route as a fee; pools send tokens back and fees don't, and that rule is now tested too.
 - The parser, app-fee rule, pool choice, price timing and cost maths are covered by unit tests (`npm test`).
 
 ## CoinGecko endpoints used

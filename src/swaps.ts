@@ -95,6 +95,7 @@ export interface HeliusTx {
 }
 
 const DUST_SOL = 0.000_01;
+const MAX_FEE_SHARE = 0.025; // an app fee is under 2.5% of the main payment
 
 // Rent-exempt deposits for accounts a swap opens (token account, Token-2022 temp account, mint, empty account).
 // The deposit comes back when the account is closed, so it is not a cost of the trade.
@@ -184,7 +185,9 @@ export function parseSwap(tx: HeliusTx, wallet: string): Swap | null {
 }
 
 // An app fee the wallet paid on the side: besides the main payment into the route, smaller payments of the
-// same token to other accounts (each under 5% of the main one). Wallet apps and trading bots charge this way.
+// same token to other accounts. Wallet apps and trading bots charge this way. A route split across pools also
+// pays several accounts, but a pool sends something back, so a fee is a payment under 2.5% of the main one to
+// an account that sends nothing in the transaction.
 // Fees an app takes out of the output never reach the wallet, so they show up in the price cost instead.
 export function appFeeOf(tx: HeliusTx, wallet: string, mint: string, own: Set<string>): AppFee | null {
   const paid = new Map<string, number>();
@@ -200,8 +203,14 @@ export function appFeeOf(tx: HeliusTx, wallet: string, mint: string, own: Set<st
   }
   const sorted = [...paid].sort((a, b) => b[1] - a[1]);
   if (sorted.length < 2) return null;
+  const senders = new Set<string>();
+  for (const t of tx.tokenTransfers ?? []) senders.add(t.fromUserAccount);
+  for (const t of tx.nativeTransfers ?? []) senders.add(t.fromUserAccount);
+  for (const a of tx.accountData ?? []) {
+    for (const tb of a.tokenBalanceChanges ?? []) if (Number(tb.rawTokenAmount.tokenAmount) < 0) senders.add(tb.userAccount);
+  }
   const main = sorted[0][1];
-  const side = sorted.slice(1).filter(([, v]) => v > 0 && v < main * 0.05);
+  const side = sorted.slice(1).filter(([to, v]) => v > 0 && v < main * MAX_FEE_SHARE && !senders.has(to));
   if (!side.length) return null;
   return { amount: side.reduce((n, [, v]) => n + v, 0), to: side.map(([a]) => a) };
 }

@@ -58,11 +58,23 @@ test("a fee paid on the side is found and attributed", () => {
   assert.deepEqual(s.appFee, { amount: 0.8, to: [FEE] });
 });
 
-test("side payments over 5% of the main payment are not called fees", () => {
+test("a split route's second pool is not a fee: it sends tokens back", () => {
+  const tx = usdcToSol();
+  const POOL2 = "Poo2222222222222222222222222222222222222222";
+  tx.tokenTransfers = [
+    { fromUserAccount: W, toUserAccount: POOL, mint: USDC, tokenAmount: 98.9 },
+    { fromUserAccount: W, toUserAccount: POOL2, mint: USDC, tokenAmount: 1 },
+    { fromUserAccount: POOL2, toUserAccount: W, mint: SOL, tokenAmount: 0.005 },
+    { fromUserAccount: W, toUserAccount: FEE, mint: USDC, tokenAmount: 0.1 },
+  ];
+  assert.deepEqual(appFeeOf(tx, W, USDC, new Set()), { amount: 0.1, to: [FEE] });
+});
+
+test("side payments over 2.5% of the main payment are not called fees", () => {
   const tx = usdcToSol();
   tx.tokenTransfers = [
-    { fromUserAccount: W, toUserAccount: POOL, mint: USDC, tokenAmount: 60 },
-    { fromUserAccount: W, toUserAccount: FEE, mint: USDC, tokenAmount: 40 },
+    { fromUserAccount: W, toUserAccount: POOL, mint: USDC, tokenAmount: 97 },
+    { fromUserAccount: W, toUserAccount: FEE, mint: USDC, tokenAmount: 3 },
   ];
   assert.equal(appFeeOf(tx, W, USDC, new Set()), null);
 });

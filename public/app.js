@@ -159,7 +159,7 @@ function swapRow(c) {
   const r = c.ref;
   const expected = c.expectedGot != null ? `${amount(c.expectedGot)} ${esc(gotSym)}` : "–";
   const evidence = r
-    ? `<p>Market price: <b>1 ${esc(r.pricedSymbol)} = ${amount(r.price)} ${esc(r.unitSymbol)}</b>, the close of the ${new Date(r.candleTime * 1000).toISOString().slice(11, 16)} UTC candle of <a href="https://www.geckoterminal.com/solana/pools/${r.pool}" target="_blank" rel="noopener">${esc(r.poolName)}</a> (${esc(r.dex)}), the last minute before your swap.</p>
+    ? `<p>Market price: <b>1 ${esc(r.pricedSymbol)} = ${amount(r.price)} ${esc(r.unitSymbol)}</b>, the close of the ${new Date(r.candleTime * 1000).toTimeString().slice(0, 5)} candle of <a href="https://www.geckoterminal.com/solana/pools/${r.pool}" target="_blank" rel="noopener">${esc(r.poolName)}</a> (${esc(r.dex)}), the last minute before your swap.</p>
        <p>At that price, your ${amount(c.gave.amount)} ${esc(gaveSym)} was worth ${expected}. You got ${amount(c.got.amount)} ${esc(gotSym)}: ${c.costPct >= 0 ? "a cost of" : "a gain of"} ${pct(Math.abs(c.costPct), 3)}${c.costUsd != null ? ` (${usd(Math.abs(c.costUsd))})` : ""}.</p>
        <p>The price moved ${pct(r.noisePct, 3)} within that minute.</p>
        ${c.appFee ? `<p>Of that, <b>${amount(c.appFee.amount)} ${esc(gaveSym)}</b>${c.appFeeUsd != null ? ` (${usd(c.appFeeUsd)})` : ""} was paid on the side as an app fee: ${pct((c.appFee.amount / c.gave.amount) * 100, 3)} of what you gave, to ${c.appFee.to.map((a) => `<a href="https://solscan.io/account/${a}" target="_blank" rel="noopener">${short(a)}</a>`).join(", ")}.</p>` : ""}`
