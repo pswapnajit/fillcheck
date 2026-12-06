@@ -3,6 +3,7 @@
 **What did your Solana swaps really cost?** Paste a wallet. Fillcheck compares every swap with CoinGecko's market price the minute before it, and adds up what slippage, routes and app fees took: by router, by pair and swap by swap, with the evidence for each number.
 
 **Live:** https://fillcheck.alibi-line.workers.dev
+**Demo video (2 min):** https://youtu.be/Qa1AjXvo4c0
 **Try a wallet:** [G5jy…RPqb, last 30 days](https://fillcheck.alibi-line.workers.dev/?wallet=G5jyut1oUF3YCrua81frYA2m3yAQjE9W2vkzDTZqRPqb&days=30)
 
 ![A Fillcheck report: the total cost, then cost by router and by pair, then every swap](docs/hero.png)
